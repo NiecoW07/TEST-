@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JCF Disciplinary Procedures Quiz</title>
+    <style>
+        :root { --jcf-blue: #002D62; --jcf-gold: #FFD700; }
+        body { font-family: Arial, sans-serif; line-height: 1.6; background-color: #f0f2f5; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 12px solid var(--jcf-blue); }
+        .header { text-align: center; border-bottom: 2px solid #eee; margin-bottom: 30px; padding-bottom: 20px; }
+        .info-box { background: #f8f9fa; padding: 25px; border-radius: 8px; margin-bottom: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; border: 1px solid #ddd; }
+        input[type="text"] { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; box-sizing: border-box; }
+        .timer-bar { position: sticky; top: 10px; background: var(--jcf-blue); color: white; padding: 15px; text-align: center; font-weight: bold; border-radius: 8px; margin-bottom: 20px; z-index: 1000; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 8px; transition: 0.3s; }
+        .question-card:hover { border-color: var(--jcf-blue); background-color: #fafafa; }
+        .options-list { list-style: none; padding: 0; }
+        .options-list li { margin: 10px 0; padding: 10px; background: #fff; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; }
+        .options-list li:hover { background: #f1f1f1; }
+        .btn { background: var(--jcf-blue); color: white; padding: 15px 30px; border: none; border-radius: 6px; cursor: pointer; font-size: 1.1rem; font-weight: bold; width: 100%; transition: background 0.3s; }
+        .btn:hover { background: #003a80; }
+        #results-screen { display: none; text-align: center; }
+        .score-card { font-size: 1.5rem; margin: 30px 0; padding: 40px; border: 4px solid var(--jcf-blue); border-radius: 12px; }
+        @media print { .btn, .timer-bar, #quiz-form, .header p { display: none; } #results-screen { display: block; } .container { box-shadow: none; border: none; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>JCF Disciplinary Procedures & Regulations</h1>
+        <p>National Police College of Jamaica | Official Assessment</p>
+    </div>
+
+    <!-- 1. ENTRY SECTION -->
+    <div id="entry-screen">
+        <h3>Candidate Information</h3>
+        <div class="info-box">
+            <div>
+                <label><strong>Student Name:</strong></label>
+                <input type="text" id="userName" placeholder="First and Last Name">
+            </div>
+            <div>
+                <label><strong>Squad / Batch Number:</strong></label>
+                <input type="text" id="userSquad" placeholder="e.g., Batch 164">
+            </div>
+        </div>
+        <button class="btn" onclick="initiateQuiz()">Begin 15-Minute Assessment</button>
+    </div>
+
+    <!-- 2. QUIZ SECTION -->
+    <div id="quiz-screen" style="display:none;">
+        <div id="timerDisplay" class="timer-bar">Time Remaining: 15:00</div>
+        <div id="questionContainer"></div>
+        <button class="btn" onclick="processResults()">Submit Final Answers</button>
+    </div>
+
+    <!-- 3. RESULTS SECTION -->
+    <div id="results-screen">
+        <h2>Assessment Summary</h2>
+        <div class="score-card">
+            <p><strong>Candidate:</strong> <span id="finalName"></span></p>
+            <p><strong>Squad:</strong> <span id="finalSquad"></span></p>
+            <hr>
+            <p><strong>Final Score:</strong> <span id="finalScore"></span> / 25</p>
+            <p><strong>Grade:</strong> <span id="finalPercent"></span>%</p>
+        </div>
+        <button class="btn" onclick="window.print()">Print or Save as PDF</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "According to JCF doctrine, what is the official definition of 'Discipline'?", options: ["Strict punishment of errors", "Exercise of restraint/control in conformity with principles", "Following orders only under supervision", "Replacing judgment with automatic responses"], correct: 1 },
+        { q: "How many primary methods of enforcement does the JCF utilize for breaches?", options: ["Two", "Three", "Four", "Five"], correct: 2 },
+        { q: "Which recorded method is the least formal but still goes on a member's record?", options: ["Orderly Room", "Divisional Reprimand", "Verbal Warning", "Court of Enquiry"], correct: 1 },
+        { q: "Who typically presides over an Orderly Room proceeding?", options: ["Commissioner of Police", "Judge of the High Court", "The Commanding Officer (Appropriate Officer)", "Police Federation Chairman"], correct: 2 },
+        { q: "How must a disciplinary breach be recorded in the Station Diary?", options: ["Highlighted in yellow", "Written in blue ink", "Written in red ink", "Written in the margin"], correct: 2 },
+        { q: "What is a mandatory requirement when serving a written charge to a member?", options: ["Served by an Inspector", "Served in the presence of a witness", "Served at the member's home", "Served 30 days in advance"], correct: 1 },
+        { q: "If a member 'denies' a charge in an Orderly Room, how must evidence be taken?", options: ["Informally", "Under oath", "Via email", "By default admission"], correct: 1 },
+        { q: "Which is classified as a 'Major Offence' requiring a Court of Enquiry?", options: ["Untidy person", "Gossiping", "Striking a Superior Officer", "Absence from parade"], correct: 2 },
+        { q: "Who is the final authority that orders a Court of Enquiry?", options: ["Area Officer", "Minister of National Security", "Commissioner of Police", "DPP"], correct: 2 },
+        { q: "What is the most severe punishment awarded by a Court of Enquiry?", options: ["Extra duties", "Severe Reprimand", "Dismissal from the Force", "Confinement to barracks"], correct: 2 },
+        { q: "What is the max deprivation of pay a CO can award in an Orderly Room?", options: ["2 days' pay", "10 days' pay", "30 days' pay", "No pay deprivation"], correct: 0 },
+        { q: "Which venue adjudicates a charge of 'Mutiny'?", options: ["Orderly Room", "Divisional Reprimand", "Court of Enquiry", "Parish Court"], correct: 2 },
+        { q: "What is the max 'Confinement to Barracks' period in a Court of Enquiry?", options: ["3 days", "7 days", "14 days", "1 day"], correct: 1 },
+        { q: "Where are finalized disciplinary convictions officially recorded?", options: ["Station Log", "Divisional Defaulters Register", "Inspector's Notes", "Crime Register"], correct: 1 },
+        { q: "What constitutes 'Absence Without Leave' (AWOL) as a major offence?", options: ["Lateness (15 mins)", "Missing one shift", "Absence exceeding 48 hours", "Leaving for lunch"], correct: 2 },
+        { q: "Orderly Rooms are for members below which rank?", options: ["Sergeant", "Inspector", "Corporal", "Superintendent"], correct: 1 },
+        { q: "What may a member offer after admitting to a charge but before sentencing?", options: ["New trial", "Explanation/Mitigation", "Cross-examination", "Resignation"], correct: 1 },
+        { q: "What is the max pay deprivation for 'Drunkenness' in a Court of Enquiry?", options: ["Up to 10 days", "Up to 2 days", "Full salary", "None"], correct: 0 },
+        { q: "The witness to the service of a charge should be:", options: ["A relative", "Another member of the Force", "A journalist", "Not required"], correct: 1 },
+        { q: "A 'Public Court of Law' handles breaches involving:", options: ["Uniform standards", "Criminal acts", "Lateness", "Insubordination"], correct: 1 },
+        { q: "Where is a record of conviction ultimately filed?", options: ["Public record", "Commissioner’s personal file for the member", "Ministry of Justice", "Destroyed"], correct: 1 },
+        { q: "The primary objective of discipline in the JCF is:", options: ["To instill fear", "Coordinated and efficient action", "Reducing costs", "Eliminating training"], correct: 1 },
+        { q: "Which is a punishment affecting long-term service benefits?", options: ["Reprimand", "Forfeiture of good conduct badges/pay", "Extra fatigue", "Verbal warning"], correct: 1 },
+        { q: "What does 'Confinement to Barracks' entail?", options: ["Prison cell", "Restriction to station while off duty", "24-hour patrol", "Home suspension"], correct: 1 },
+        { q: "Who is responsible for the 'Notes of Evidence' in an Orderly Room?", options: ["The Defaulter", "The Presiding Officer (CO)", "Court Reporter", "Nobody"], correct: 1 }
+    ];
+
+    let timer;
+    let secondsLeft = 15 * 60;
+
+    function initiateQuiz() {
+        const name = document.getElementById('userName').value;
+        const squad = document.getElementById('userSquad').value;
+
+        if (!name || !squad) {
+            alert("Please provide both Name and Squad to begin.");
+            return;
+        }
+
+        document.getElementById('entry-screen').style.display = 'none';
+        document.getElementById('quiz-screen').style.display = 'block';
+
+        const container = document.getElementById('questionContainer');
+        questions.forEach((item, index) => {
+            const html = `
+                <div class="question-card">
+                    <p><strong>${index + 1}. ${item.q}</strong></p>
+                    <div class="options-list">
+                        ${item.options.map((opt, i) => `
+                            <label style="display:block; margin:5px 0;">
+                                <input type="radio" name="q${index}" value="${i}"> ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>`;
+            container.innerHTML += html;
+        });
+
+        timer = setInterval(() => {
+            secondsLeft--;
+            let mins = Math.floor(secondsLeft / 60);
+            let secs = secondsLeft % 60;
+            document.getElementById('timerDisplay').innerText = `Time Remaining: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (secondsLeft <= 0) processResults();
+        }, 1000);
+    }
+
+    function processResults() {
+        clearInterval(timer);
+        let score = 0;
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selected && parseInt(selected.value) === item.correct) score++;
+        });
+
+        document.getElementById('quiz-screen').style.display = 'none';
+        document.getElementById('results-screen').style.display = 'block';
+        
+        document.getElementById('finalName').innerText = document.getElementById('userName').value;
+        document.getElementById('finalSquad').innerText = document.getElementById('userSquad').value;
+        document.getElementById('finalScore').innerText = score;
+        document.getElementById('finalPercent').innerText = Math.round((score / 25) * 100);
+    }
+</script>
+</body>
+</html>
